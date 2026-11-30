@@ -67,18 +67,31 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
 
   /// Reloads the location shown in the current state without emitting
   /// [WeatherLoading], so the UI keeps its data during pull-to-refresh.
+  ///
+  /// From [WeatherLoaded] it first emits a copy flagged with
+  /// `isRefreshing`, guaranteeing a distinct final emission the UI can
+  /// await even when the refreshed data is unchanged.
   Future<void> _onRefreshWeatherRequested(
     RefreshWeatherRequested event,
     Emitter<WeatherState> emit,
   ) async {
-    final location = switch (state) {
-      WeatherLoaded(:final location) => location,
-      WeatherFailure(:final location) => location,
-      _ => null,
-    };
-    if (location == null) return;
-
-    await _loadWeather(location, emit);
+    switch (state) {
+      case final WeatherLoaded loaded:
+        emit(
+          WeatherLoaded(
+            location: loaded.location,
+            currentWeather: loaded.currentWeather,
+            forecast: loaded.forecast,
+            isRefreshing: true,
+          ),
+        );
+        await _loadWeather(loaded.location, emit);
+      case WeatherFailure(:final location):
+        await _loadWeather(location, emit);
+      default:
+        // Nothing selected yet: there is nothing to refresh.
+        return;
+    }
   }
 
   /// Fetches current conditions and forecast for [location] in parallel

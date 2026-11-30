@@ -16,7 +16,15 @@ abstract final class ApiConstants {
   /// Whether an API key was supplied at build time.
   static bool get hasApiKey => apiKey.isNotEmpty;
 
-  /// Name of the query parameter AccuWeather uses to authenticate requests.
+  /// Header that carries the API key on every request.
+  static const String authorizationHeader = 'Authorization';
+
+  /// Scheme prefix of the [authorizationHeader] value (`Bearer <key>`).
+  static const String bearerPrefix = 'Bearer ';
+
+  /// Legacy query parameter that older keys used for authentication.
+  ///
+  /// Not sent anymore; kept so logs can still redact it if a URL echoes it.
   static const String apiKeyQueryParam = 'apikey';
 
   /// Name of the free-text query parameter used by the location search.

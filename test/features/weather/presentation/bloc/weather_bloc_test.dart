@@ -233,19 +233,46 @@ void main() {
   });
 
   group('RefreshWeatherRequested', () {
+    const oldWeather = CurrentWeatherEntity(
+      weatherText: 'Old',
+      weatherIcon: 1,
+      isDayTime: true,
+      hasPrecipitation: false,
+    );
+
     blocTest<WeatherBloc, WeatherState>(
-      'reloads the loaded location without emitting loading',
+      'keeps the data while refreshing and then emits the new data',
       setUp: stubWeather,
       build: buildBloc,
       seed: () => const WeatherLoaded(
         location: bogota,
-        currentWeather: CurrentWeatherEntity(
-          weatherText: 'Old',
-          weatherIcon: 1,
-          isDayTime: true,
-          hasPrecipitation: false,
-        ),
+        currentWeather: oldWeather,
         forecast: [],
+      ),
+      act: (bloc) => bloc.add(const RefreshWeatherRequested()),
+      expect: () => [
+        const WeatherLoaded(
+          location: bogota,
+          currentWeather: oldWeather,
+          forecast: [],
+          isRefreshing: true,
+        ),
+        WeatherLoaded(
+          location: bogota,
+          currentWeather: currentWeather,
+          forecast: forecast,
+        ),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'still emits a final state when the refreshed data is unchanged',
+      setUp: stubWeather,
+      build: buildBloc,
+      seed: () => WeatherLoaded(
+        location: bogota,
+        currentWeather: currentWeather,
+        forecast: forecast,
       ),
       act: (bloc) => bloc.add(const RefreshWeatherRequested()),
       expect: () => [
@@ -253,7 +280,34 @@ void main() {
           location: bogota,
           currentWeather: currentWeather,
           forecast: forecast,
+          isRefreshing: true,
         ),
+        WeatherLoaded(
+          location: bogota,
+          currentWeather: currentWeather,
+          forecast: forecast,
+        ),
+      ],
+    );
+
+    blocTest<WeatherBloc, WeatherState>(
+      'emits a failure when the refresh fails',
+      setUp: () => stubWeather(current: const Failed(NetworkFailure())),
+      build: buildBloc,
+      seed: () => const WeatherLoaded(
+        location: bogota,
+        currentWeather: oldWeather,
+        forecast: [],
+      ),
+      act: (bloc) => bloc.add(const RefreshWeatherRequested()),
+      expect: () => const [
+        WeatherLoaded(
+          location: bogota,
+          currentWeather: oldWeather,
+          forecast: [],
+          isRefreshing: true,
+        ),
+        WeatherFailure(location: bogota, failure: NetworkFailure()),
       ],
     );
 
