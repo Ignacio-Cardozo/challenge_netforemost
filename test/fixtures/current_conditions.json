@@ -1,0 +1,29 @@
+[
+  {
+    "LocalObservationDateTime": "2026-11-30T09:15:00-05:00",
+    "EpochTime": 1796048100,
+    "WeatherText": "Partly sunny",
+    "WeatherIcon": 3,
+    "HasPrecipitation": false,
+    "PrecipitationType": null,
+    "IsDayTime": true,
+    "Temperature": {
+      "Metric": { "Value": 17.8, "Unit": "C", "UnitType": 17 },
+      "Imperial": { "Value": 64.0, "Unit": "F", "UnitType": 18 }
+    },
+    "RealFeelTemperature": {
+      "Metric": { "Value": 19.2, "Unit": "C", "UnitType": 17, "Phrase": "Pleasant" },
+      "Imperial": { "Value": 67.0, "Unit": "F", "UnitType": 18, "Phrase": "Pleasant" }
+    },
+    "RelativeHumidity": 72,
+    "Wind": {
+      "Direction": { "Degrees": 135, "Localized": "SE", "English": "SE" },
+      "Speed": {
+        "Metric": { "Value": 9.3, "Unit": "km/h", "UnitType": 7 },
+        "Imperial": { "Value": 5.8, "Unit": "mi/h", "UnitType": 9 }
+      }
+    },
+    "MobileLink": "http://www.accuweather.com/en/co/bogota/107487/current-weather/107487",
+    "Link": "http://www.accuweather.com/en/co/bogota/107487/current-weather/107487"
+  }
+]

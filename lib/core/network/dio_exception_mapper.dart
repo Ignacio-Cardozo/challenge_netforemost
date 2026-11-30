@@ -1,6 +1,5 @@
+import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:dio/dio.dart';
-
-import '../error/exceptions.dart';
 
 /// Translates [DioException]s into the app's typed [AppException]s.
 ///

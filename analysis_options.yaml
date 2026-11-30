@@ -42,3 +42,4 @@ linter:
     prefer_single_quotes: true
     require_trailing_commas: true
     unawaited_futures: true
+    always_use_package_imports: true

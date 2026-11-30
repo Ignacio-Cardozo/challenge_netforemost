@@ -1,9 +1,8 @@
+import 'package:challenge_netforemost/core/constants/api_constants.dart';
+import 'package:challenge_netforemost/core/error/exceptions.dart';
+import 'package:challenge_netforemost/core/network/api_key_interceptor.dart';
+import 'package:challenge_netforemost/core/network/dio_exception_mapper.dart';
 import 'package:dio/dio.dart';
-
-import '../constants/api_constants.dart';
-import '../error/exceptions.dart';
-import 'api_key_interceptor.dart';
-import 'dio_exception_mapper.dart';
 
 /// Thin wrapper around [Dio] preconfigured for the AccuWeather API.
 ///
