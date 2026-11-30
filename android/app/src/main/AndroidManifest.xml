@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required to call the AccuWeather API. The debug and profile
+         manifests already declare it; release builds only get it from here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="challenge_netforemost"
         android:name="${applicationName}"
