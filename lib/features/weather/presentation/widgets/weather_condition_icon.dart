@@ -41,6 +41,11 @@ class WeatherConditionIcon extends StatelessWidget {
     _ => Icons.cloud_queue,
   };
 
+  /// Whether [iconNumber] is a partly sunny condition (3–5), drawn as a
+  /// sun behind a grey cloud.
+  static bool isPartlySunny(int iconNumber) =>
+      iconNumber >= 3 && iconNumber <= 5;
+
   /// Maps an AccuWeather [iconNumber] to its condition color.
   static Color colorFor(int iconNumber) => switch (iconNumber) {
     1 || 2 || 3 || 4 || 5 || 30 => AppColors.weatherSun,
@@ -54,10 +59,50 @@ class WeatherConditionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isPartlySunny(iconNumber)) {
+      return _SunBehindCloud(size: size, color: color);
+    }
+
     return Icon(
       iconFor(iconNumber),
       size: size,
       color: color ?? colorFor(iconNumber),
+    );
+  }
+}
+
+/// Partly sunny icon: a yellow sun peeking from behind a grey cloud.
+///
+/// When [color] is given (e.g. white over a gradient) both shapes use it;
+/// the sun is slightly translucent so the opaque cloud reads in front.
+class _SunBehindCloud extends StatelessWidget {
+  const _SunBehindCloud({required this.size, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final override = color;
+    final sunColor = override?.withValues(alpha: 0.75) ?? AppColors.weatherSun;
+    final cloudColor = override ?? AppColors.weatherCloud;
+
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            right: 0,
+            child: Icon(Icons.wb_sunny, size: size * 0.7, color: sunColor),
+          ),
+          Positioned(
+            left: 0,
+            bottom: size * 0.04,
+            child: Icon(Icons.cloud, size: size * 0.8, color: cloudColor),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -14,6 +14,9 @@ abstract final class AppTypography {
   /// Secondary family the design uses for the empty state message.
   static const String secondaryFontFamily = 'Inter';
 
+  /// Family the design uses for the "Add City" field label.
+  static const String labelFontFamily = 'Roboto';
+
   /// Temperature on the detail screen (not part of the Figma frames).
   static const TextStyle displayLarge = TextStyle(
     fontSize: 64,
@@ -50,6 +53,8 @@ abstract final class AppTypography {
     fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 24 / 16,
+    // Explicit 0: otherwise Material's default 0.5 is inherited.
+    letterSpacing: 0,
     color: AppColors.textPrimary,
   );
 

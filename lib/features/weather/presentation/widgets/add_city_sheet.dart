@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:challenge_netforemost/core/theme/app_colors.dart';
 import 'package:challenge_netforemost/core/theme/app_icons.dart';
 import 'package:challenge_netforemost/core/theme/app_spacing.dart';
+import 'package:challenge_netforemost/core/theme/app_theme.dart';
+import 'package:challenge_netforemost/core/theme/app_typography.dart';
 import 'package:challenge_netforemost/features/weather/domain/entities/location_entity.dart';
 import 'package:challenge_netforemost/features/weather/domain/repositories/weather_repository.dart';
 import 'package:challenge_netforemost/features/weather/presentation/bloc/saved_cities_bloc.dart';
@@ -146,6 +148,13 @@ class _AddCitySheetState extends State<AddCitySheet> {
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
                       labelText: 'Add City',
+                      // The design draws this label in Roboto.
+                      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+                        (states) => AppTheme.floatingLabelStyle(
+                          states,
+                          fontFamily: AppTypography.labelFontFamily,
+                        ),
+                      ),
                       suffixIcon: value.text.isEmpty
                           ? null
                           : IconButton(
@@ -225,9 +234,8 @@ class _Suggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<WeatherBloc>().state;
     final Widget content = switch (state) {
-      LocationSearchLoading() => const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        child: LinearProgressIndicator(),
+      LocationSearchLoading() => const _SuggestionsCard(
+        child: _SearchingIndicator(),
       ),
       LocationSearchLoaded(:final query, :final locations) => _SuggestionsCard(
         child: LocationSearchList(
@@ -299,6 +307,32 @@ class _SuggestionsCard extends StatelessWidget {
               maxHeight: MediaQuery.textScalerOf(context).scale(maxHeight),
             ),
             child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular progress indicator shown in the suggestions menu while the
+/// AccuWeather location search is in progress.
+class _SearchingIndicator extends StatelessWidget {
+  const _SearchingIndicator();
+
+  /// Height of the loading area: two suggestion rows.
+  static const double height = 2 * AppSpacing.menuItemHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: Center(
+        child: Semantics(
+          label: 'Searching cities',
+          liveRegion: true,
+          child: const SizedBox.square(
+            dimension: 28,
+            child: CircularProgressIndicator(strokeWidth: 3),
           ),
         ),
       ),

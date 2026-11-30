@@ -6,6 +6,29 @@ import 'package:flutter/material.dart';
 /// Builds the app-wide [ThemeData] from the design tokens in [AppColors],
 /// [AppTypography] and [AppSpacing].
 abstract final class AppTheme {
+  /// Scale Flutter's `InputDecorator` applies to a floating label.
+  static const double floatingLabelScale = 0.75;
+
+  /// Style of a text field's floating label for the given [states], with
+  /// an optional [fontFamily] override (the design uses Roboto for the
+  /// "Add City" label).
+  ///
+  /// `InputDecorator` always paints the floating label at
+  /// [floatingLabelScale], so size and letter spacing are divided by it to
+  /// render at the design's 12 px / 0.4.
+  static TextStyle floatingLabelStyle(
+    Set<WidgetState> states, {
+    String? fontFamily,
+  }) => AppTypography.labelSmall.copyWith(
+    fontFamily: fontFamily,
+    fontSize: (AppTypography.labelSmall.fontSize ?? 12) / floatingLabelScale,
+    letterSpacing:
+        (AppTypography.labelSmall.letterSpacing ?? 0) / floatingLabelScale,
+    color: states.contains(WidgetState.focused)
+        ? AppColors.primary
+        : AppColors.textSecondary,
+  );
+
   /// Light theme used by the application.
   static ThemeData get light {
     const fieldBorder = OutlineInputBorder(
@@ -83,12 +106,8 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: AppColors.primary, width: 3),
         ),
         floatingLabelBehavior: FloatingLabelBehavior.always,
-        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
-          (states) => AppTypography.labelSmall.copyWith(
-            color: states.contains(WidgetState.focused)
-                ? AppColors.primary
-                : AppColors.textSecondary,
-          ),
+        floatingLabelStyle: const WidgetStateTextStyle.resolveWith(
+          AppTheme.floatingLabelStyle,
         ),
         hintStyle: AppTypography.bodyLarge.copyWith(color: AppColors.hint),
       ),
