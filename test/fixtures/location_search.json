@@ -1,0 +1,42 @@
+[
+  {
+    "Version": 1,
+    "Key": "107487",
+    "Type": "City",
+    "Rank": 10,
+    "LocalizedName": "Bogotá",
+    "EnglishName": "Bogotá",
+    "PrimaryPostalCode": "",
+    "Region": { "ID": "SAM", "LocalizedName": "South America", "EnglishName": "South America" },
+    "Country": { "ID": "CO", "LocalizedName": "Colombia", "EnglishName": "Colombia" },
+    "AdministrativeArea": {
+      "ID": "DC",
+      "LocalizedName": "Bogotá D.C.",
+      "EnglishName": "Bogotá D.C.",
+      "Level": 1,
+      "LocalizedType": "Capital District",
+      "EnglishType": "Capital District",
+      "CountryID": "CO"
+    },
+    "TimeZone": { "Code": "COT", "Name": "America/Bogota", "GmtOffset": -5.0, "IsDaylightSaving": false, "NextOffsetChange": null },
+    "GeoPosition": { "Latitude": 4.61, "Longitude": -74.082 },
+    "IsAlias": false
+  },
+  {
+    "Version": 1,
+    "Key": "2626576",
+    "Type": "City",
+    "Rank": 85,
+    "LocalizedName": "Bogota",
+    "EnglishName": "Bogota",
+    "Country": { "ID": "US", "LocalizedName": "United States", "EnglishName": "United States" },
+    "AdministrativeArea": { "ID": "NJ", "LocalizedName": "New Jersey", "EnglishName": "New Jersey" }
+  },
+  {
+    "Version": 1,
+    "Type": "City",
+    "LocalizedName": "Entry without key",
+    "Country": null
+  },
+  "not-an-object"
+]

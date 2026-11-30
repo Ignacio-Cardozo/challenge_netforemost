@@ -1,7 +1,6 @@
+import 'package:challenge_netforemost/core/constants/api_constants.dart';
+import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:dio/dio.dart';
-
-import '../constants/api_constants.dart';
-import '../error/exceptions.dart';
 
 /// Dio interceptor that appends the AccuWeather `apikey` query parameter
 /// to every outgoing request.
