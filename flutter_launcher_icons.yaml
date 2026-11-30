@@ -1,0 +1,18 @@
+# Launcher icons generated from the Figma logo (assets/images/logo_icon.svg,
+# rendered to 1024 x 1024 PNGs in assets/launcher/).
+# Regenerate (the tool is not a project dependency, to keep the app's
+# dependency tree untouched):
+#   dart pub global activate flutter_launcher_icons
+#   dart pub global run flutter_launcher_icons
+# Then revert ios/Runner.xcodeproj/project.pbxproj: v0.14.4 wrongly rewrites
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS to "AppIcon".
+flutter_launcher_icons:
+  image_path: "assets/launcher/app_icon.png"
+  android: "ic_launcher"
+  ios: true
+  # iOS rejects icons with an alpha channel.
+  remove_alpha_ios: true
+  # Android 8+ adaptive icon: black background + logo in the safe zone.
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/launcher/app_icon_foreground.png"
+  min_sdk_android: 21
