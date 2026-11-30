@@ -1,0 +1,35 @@
+import 'package:dio/dio.dart';
+
+import '../constants/api_constants.dart';
+import '../error/exceptions.dart';
+
+/// Dio interceptor that appends the AccuWeather `apikey` query parameter
+/// to every outgoing request.
+///
+/// When no key is configured the request is rejected locally with an
+/// [UnauthorizedException], avoiding a pointless round trip to the API.
+class ApiKeyInterceptor extends Interceptor {
+  /// Creates an interceptor that authenticates requests with [apiKey].
+  ApiKeyInterceptor({required String apiKey}) : _apiKey = apiKey.trim();
+
+  final String _apiKey;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (_apiKey.isEmpty) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: const UnauthorizedException(
+            'AccuWeather API key not provided. '
+            'Set it in .env and run with --dart-define-from-file=.env.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    options.queryParameters[ApiConstants.apiKeyQueryParam] = _apiKey;
+    handler.next(options);
+  }
+}
