@@ -90,7 +90,7 @@ test/
 ├── fixtures/               # AccuWeather JSON payloads + fixture_reader.dart
 └── helpers/                # mocks, pump_app, weather_test_data, recording_log_sink
 
-assets/                     # fonts/ (+ OFL licenses), icons/, images/
+assets/                     # fonts/ (+ OFL licenses), icons/, images/, launcher/ (app icon sources)
 ```
 
 ## Getting started

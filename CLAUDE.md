@@ -47,7 +47,8 @@ lib/
 │                          # weather_condition_icon, weather_foremost_logo, svg_icon
 └── main.dart              # composition root: DioClient → DataSource → Repository,
                            # RepositoryProvider + BlocProvider<SavedCitiesBloc>
-assets/  fonts/ (Work Sans, Inter, Roboto + OFL licenses), icons/ (nav, add, cancel), images/ (logo, no_data)
+assets/  fonts/ (Work Sans, Inter, Roboto + OFL licenses), icons/ (nav, add, cancel), images/ (logo, no_data),
+         launcher/ (app icon PNGs; regenerate per flutter_launcher_icons.yaml)
 test/    core/, features/weather/{data,presentation}/, fixtures/, helpers/
 ```
 
