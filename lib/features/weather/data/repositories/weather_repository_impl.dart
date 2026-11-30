@@ -1,5 +1,6 @@
 import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:challenge_netforemost/core/error/failures.dart';
+import 'package:challenge_netforemost/core/utils/app_logger.dart';
 import 'package:challenge_netforemost/core/utils/result.dart';
 import 'package:challenge_netforemost/features/weather/data/datasources/weather_remote_datasource.dart';
 import 'package:challenge_netforemost/features/weather/domain/entities/current_weather_entity.dart';
@@ -11,11 +12,23 @@ import 'package:challenge_netforemost/features/weather/domain/repositories/weath
 ///
 /// Converts DTOs into domain entities and every thrown [AppException] into
 /// the matching [Failure], so callers never deal with exceptions.
+///
+/// The user-facing [Failure] drops technical details, so each error is
+/// first logged (debug builds only) with its type, HTTP status, server
+/// message and stack trace.
 class WeatherRepositoryImpl implements WeatherRepository {
-  /// Creates a repository that reads from [remoteDataSource].
-  const WeatherRepositoryImpl({required this._remoteDataSource});
+  /// Creates a repository that reads from [remoteDataSource] and reports
+  /// errors to [logger].
+  const WeatherRepositoryImpl({
+    required this._remoteDataSource,
+    this._logger = const AppLogger(),
+  });
 
   final WeatherRemoteDataSource _remoteDataSource;
+  final AppLogger _logger;
+
+  /// Category name used for this repository's log entries.
+  static const String logName = 'WeatherRepository';
 
   @override
   Future<Result<List<LocationEntity>>> searchLocations(String query) {
@@ -23,7 +36,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
     // Avoid spending API quota on an empty search.
     if (trimmed.isEmpty) return Future.value(const Success([]));
 
-    return _guard(() async {
+    return _guard('searchLocations("$trimmed")', () async {
       final models = await _remoteDataSource.searchLocations(trimmed);
       return models.map((model) => model.toEntity()).toList(growable: false);
     });
@@ -32,7 +45,7 @@ class WeatherRepositoryImpl implements WeatherRepository {
   @override
   Future<Result<CurrentWeatherEntity>> getCurrentConditions(
     String locationKey,
-  ) => _guard(() async {
+  ) => _guard('getCurrentConditions($locationKey)', () async {
     final model = await _remoteDataSource.getCurrentConditions(locationKey);
     return model.toEntity();
   });
@@ -40,19 +53,35 @@ class WeatherRepositoryImpl implements WeatherRepository {
   @override
   Future<Result<List<DailyForecastEntity>>> getDailyForecast(
     String locationKey,
-  ) => _guard(() async {
+  ) => _guard('getDailyForecast($locationKey)', () async {
     final models = await _remoteDataSource.getDailyForecast(locationKey);
     return models.map((model) => model.toEntity()).toList(growable: false);
   });
 
-  /// Runs [request] and wraps its outcome in a [Result].
-  Future<Result<T>> _guard<T>(Future<T> Function() request) async {
+  /// Runs [request] and wraps its outcome in a [Result], logging any
+  /// error under the [operation] description.
+  Future<Result<T>> _guard<T>(
+    String operation,
+    Future<T> Function() request,
+  ) async {
     try {
       return Success(await request());
-    } on AppException catch (exception) {
+    } on AppException catch (exception, stackTrace) {
+      _logger.error(
+        '$operation failed: $exception',
+        error: exception,
+        stackTrace: stackTrace,
+        name: logName,
+      );
       return Failed(mapExceptionToFailure(exception));
-    } catch (_) {
+    } catch (error, stackTrace) {
       // Last-resort safety net: nothing may escape the repository.
+      _logger.error(
+        '$operation failed with an unexpected error: $error',
+        error: error,
+        stackTrace: stackTrace,
+        name: logName,
+      );
       return Failed<T>(const UnexpectedFailure());
     }
   }

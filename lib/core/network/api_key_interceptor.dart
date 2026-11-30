@@ -2,8 +2,9 @@ import 'package:challenge_netforemost/core/constants/api_constants.dart';
 import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:dio/dio.dart';
 
-/// Dio interceptor that appends the AccuWeather `apikey` query parameter
-/// to every outgoing request.
+/// Dio interceptor that authenticates every outgoing request with the
+/// `Authorization: Bearer <key>` header required by the AccuWeather
+/// developer portal keys.
 ///
 /// When no key is configured the request is rejected locally with an
 /// [UnauthorizedException], avoiding a pointless round trip to the API.
@@ -28,7 +29,8 @@ class ApiKeyInterceptor extends Interceptor {
       return;
     }
 
-    options.queryParameters[ApiConstants.apiKeyQueryParam] = _apiKey;
+    options.headers[ApiConstants.authorizationHeader] =
+        '${ApiConstants.bearerPrefix}$_apiKey';
     handler.next(options);
   }
 }

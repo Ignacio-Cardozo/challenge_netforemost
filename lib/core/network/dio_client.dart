@@ -1,7 +1,9 @@
 import 'package:challenge_netforemost/core/constants/api_constants.dart';
 import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:challenge_netforemost/core/network/api_key_interceptor.dart';
+import 'package:challenge_netforemost/core/network/debug_log_interceptor.dart';
 import 'package:challenge_netforemost/core/network/dio_exception_mapper.dart';
+import 'package:challenge_netforemost/core/utils/app_logger.dart';
 import 'package:dio/dio.dart';
 
 /// Thin wrapper around [Dio] preconfigured for the AccuWeather API.
@@ -15,8 +17,13 @@ class DioClient {
   /// [dio] can be supplied to share an instance or to inject a mock in
   /// tests; its options are overwritten with the AccuWeather defaults.
   /// [apiKey] defaults to the build-time key from [ApiConstants.apiKey].
-  DioClient({Dio? dio, String apiKey = ApiConstants.apiKey})
-    : _dio = dio ?? Dio() {
+  /// When [logger] is enabled (debug builds by default), traffic is logged
+  /// through a [DebugLogInterceptor] with the API key redacted.
+  DioClient({
+    Dio? dio,
+    String apiKey = ApiConstants.apiKey,
+    AppLogger logger = const AppLogger(),
+  }) : _dio = dio ?? Dio() {
     _dio.options = BaseOptions(
       baseUrl: ApiConstants.baseUrl,
       connectTimeout: ApiConstants.connectTimeout,
@@ -26,6 +33,11 @@ class DioClient {
       headers: const {'Accept': 'application/json'},
     );
     _dio.interceptors.add(ApiKeyInterceptor(apiKey: apiKey));
+    // Added after the key interceptor so logged URLs are the real ones
+    // (with the key redacted).
+    if (logger.enabled) {
+      _dio.interceptors.add(DebugLogInterceptor(logger: logger));
+    }
   }
 
   final Dio _dio;

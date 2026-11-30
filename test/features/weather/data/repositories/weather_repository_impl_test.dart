@@ -1,5 +1,6 @@
 import 'package:challenge_netforemost/core/error/exceptions.dart';
 import 'package:challenge_netforemost/core/error/failures.dart';
+import 'package:challenge_netforemost/core/utils/app_logger.dart';
 import 'package:challenge_netforemost/core/utils/result.dart';
 import 'package:challenge_netforemost/features/weather/data/datasources/weather_remote_datasource.dart';
 import 'package:challenge_netforemost/features/weather/data/models/current_weather_model.dart';
@@ -12,12 +13,15 @@ import 'package:challenge_netforemost/features/weather/domain/entities/location_
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/recording_log_sink.dart';
+
 class MockWeatherRemoteDataSource extends Mock
     implements WeatherRemoteDataSource {}
 
 void main() {
   late MockWeatherRemoteDataSource dataSource;
   late WeatherRepositoryImpl repository;
+  late RecordingLogSink logSink;
 
   const locationKey = '107487';
 
@@ -46,7 +50,11 @@ void main() {
 
   setUp(() {
     dataSource = MockWeatherRemoteDataSource();
-    repository = WeatherRepositoryImpl(remoteDataSource: dataSource);
+    logSink = RecordingLogSink();
+    repository = WeatherRepositoryImpl(
+      remoteDataSource: dataSource,
+      logger: AppLogger(enabled: true, sink: logSink.call),
+    );
   });
 
   /// Every data-layer exception paired with the failure it must map to.
@@ -142,6 +150,45 @@ void main() {
       final result = await repository.getCurrentConditions(locationKey);
 
       expect(result, const Failed<CurrentWeatherEntity>(UnexpectedFailure()));
+    });
+  });
+
+  group('error logging', () {
+    test('logs the technical details that the Failure hides', () async {
+      const exception = UnauthorizedException(
+        'Invalid API key. Api Authorization failed',
+      );
+      when(() => dataSource.getCurrentConditions(any())).thenThrow(exception);
+
+      await repository.getCurrentConditions(locationKey);
+
+      final entry = logSink.entries.single;
+      expect(entry.name, WeatherRepositoryImpl.logName);
+      expect(entry.level, AppLogger.errorLevel);
+      expect(entry.message, contains('getCurrentConditions($locationKey)'));
+      expect(entry.message, contains('HTTP 401'));
+      expect(entry.message, contains('Api Authorization failed'));
+      expect(entry.error, exception);
+      expect(entry.stackTrace, isNotNull);
+    });
+
+    test('logs unexpected non-typed errors', () async {
+      when(() => dataSource.getDailyForecast(any()))
+          .thenThrow(StateError('boom'));
+
+      await repository.getDailyForecast(locationKey);
+
+      expect(logSink.entries.single.message, contains('boom'));
+      expect(logSink.entries.single.error, isA<StateError>());
+    });
+
+    test('logs nothing on success', () async {
+      when(() => dataSource.searchLocations('Bogota'))
+          .thenAnswer((_) async => [locationModel]);
+
+      await repository.searchLocations('Bogota');
+
+      expect(logSink.entries, isEmpty);
     });
   });
 

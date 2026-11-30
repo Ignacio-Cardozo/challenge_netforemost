@@ -94,6 +94,7 @@ final class WeatherLoaded extends WeatherState {
     required this.location,
     required this.currentWeather,
     required this.forecast,
+    this.isRefreshing = false,
   });
 
   /// Location the data belongs to.
@@ -105,8 +106,14 @@ final class WeatherLoaded extends WeatherState {
   /// Daily forecast for the next days, today first.
   final List<DailyForecastEntity> forecast;
 
+  /// Whether a background refresh of this data is in progress.
+  ///
+  /// Lets pull-to-refresh know when the reload has finished even if the
+  /// new data is identical to the current one.
+  final bool isRefreshing;
+
   @override
-  List<Object?> get props => [location, currentWeather, forecast];
+  List<Object?> get props => [location, currentWeather, forecast, isRefreshing];
 }
 
 /// Loading the weather for [location] failed with [failure].
