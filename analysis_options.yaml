@@ -6,6 +6,9 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "**/*.mocks.dart"
+    - build/**
+    - android/**
+    - ios/**
 
   # Activar modo estricto de tipos para evitar dinámicos ocultos (clave para Null Safety)
   language:
